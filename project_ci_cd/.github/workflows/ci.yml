@@ -1,5 +1,11 @@
+# ============================================================
+# File : .github/workflows/ci.yml
+# Deskripsi : Workflow GitHub Actions untuk CI/CD Python
+# ============================================================
+
 name: CI
 
+# Trigger workflow setiap ada push atau pull request ke branch "main"
 on:
   push:
     branches: [ "main" ]
@@ -8,27 +14,36 @@ on:
 
 jobs:
   build-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest   # Menjalankan di sistem Ubuntu (Linux)
 
     steps:
+      # 1️⃣ Checkout repository agar kode dari repo bisa diakses
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2️⃣ Setup versi Python yang digunakan
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      # 3️⃣ Install semua dependencies dari requirements.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r project_ci_cd/requirements.txt
 
+      # 4️⃣ Jalankan analisis kode menggunakan flake8
       - name: Run linter (flake8)
         run: |
           flake8 project_ci_cd --count --select=E9,F63,F7,F82 --show-source --statistics
           flake8 project_ci_cd --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
 
+      # 5️⃣ Jalankan unit test dengan coverage
       - name: Run tests with coverage
         run: |
           pytest project_ci_cd/tests --maxfail=1 --disable-warnings -q --cov=project_ci_cd --cov-report=term
+
+      # 6️⃣ (Opsional) Menampilkan pesan sukses di akhir
+      - name: Finish message
+        run: echo "✅ CI workflow completed successfully!"
